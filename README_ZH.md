@@ -25,9 +25,9 @@ QwenPaw-Data 围绕**事实**、**方法**与**执行**三个核心维度组织�
 - **[2026-11]** 🎉 经过 Skill Evolution，QwenPaw-Data 在 [KramaBench](https://arxiv.org/abs/2506.06541) 上的准确率提升至 76.82%，突破人类专家水平（76.75%）。
 - **[2026-07]** 🎉 QwenPaw-Data 在 [KramaBench](https://arxiv.org/abs/2506.06541)（68.32%）和 [DAComp-DA](https://arxiv.org/abs/2512.04324)（62.38%）上位列第一，详见[技术报告](https://arxiv.org/pdf/2607.11019)。
 
-## QwenPaw-Data 0.4.0
+## QwenPaw-Data 2.0.0
 
-**0.4.0 已正式发布到 PyPI。** 本版将 DataBridge 升级至 CM 1.0，支持经审核的自定义技能更新和多智能体协作。详见[中文发布说明](./CHANGELOG.md#040-版本亮点)或[英文发布说明](./CHANGELOG.md#040-release-highlights)。[GitHub Release](https://github.com/agentscope-ai/QwenPaw-Data/releases/tag/v0.4.0) 提供全部 7 个包及其校验和。
+**2.0.0 已正式发布到 PyPI。** 本版将 DataBridge 升级至 CM 1.0，支持经审核的自定义技能更新和多智能体协作。详见[中文发布说明](./CHANGELOG.md#200-版本亮点)或[英文发布说明](./CHANGELOG.md#200-release-highlights)。[GitHub Release](https://github.com/agentscope-ai/QwenPaw-Data/releases/tag/v2.0.0) 提供全部 7 个包及其校验和。
 
 OSS 本机版不设用户账号，无需登录。会话、沉淀项和定时任务仍归本机身份所有。
 本机初始化和启动见下文；共享服务栈的开发流程另见[脚本说明](scripts/README.md)。
