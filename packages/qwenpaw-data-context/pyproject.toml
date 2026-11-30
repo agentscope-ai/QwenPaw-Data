@@ -1,6 +1,6 @@
 [project]
 name = "qwenpaw-data-context"
-version = "0.4.1"
+version = "2.0.0"
 description = "Context management and graph memory foundation for QwenPaw-Data."
 readme = "README.md"
 license = "Apache-2.0"
@@ -20,8 +20,8 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-  "qwenpaw-data-auth>=0.4,<0.5",
-  "qwenpaw-data-tracing>=0.4,<0.5",
+  "qwenpaw-data-auth>=2.0,<3.0",
+  "qwenpaw-data-tracing>=2.0,<3.0",
   "cryptography>=44,<51",
   "antlr4-cypher==0.1.2",
   "antlr4-python3-runtime==4.13.2",

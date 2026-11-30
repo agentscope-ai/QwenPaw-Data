@@ -1,6 +1,6 @@
 [project]
 name = "qwenpaw-data-cli"
-version = "0.4.1"
+version = "2.0.0"
 description = "Standalone command-line interface for QwenPaw-Data."
 readme = "README.md"
 license = "Apache-2.0"
@@ -20,7 +20,7 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-  "qwenpaw-data-host-core>=0.4,<0.5",
+  "qwenpaw-data-host-core>=2.0,<3.0",
   "python-dotenv>=1.2.2,<2.0",
 ]
 
