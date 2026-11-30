@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.0] - Unreleased
+
+### Changed
+
+- Set all seven coordinated Python distributions and their internal dependency
+  ranges to 2.0.0, aligning the OSS package line with the internal platform line.
+- This is a versioning preparation PR; it does not publish packages.
+
 ## [0.4.1] - 2026-11-23
 
 ### Added
@@ -369,7 +377,8 @@ contracts remain on the separate vNext branch.
 
 - Initial local-first open-source baseline.
 
-[Unreleased]: https://github.com/agentscope-ai/QwenPaw-Data/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/agentscope-ai/QwenPaw-Data/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/agentscope-ai/QwenPaw-Data/compare/v0.4.1...v2.0.0
 [0.4.1]: https://github.com/agentscope-ai/QwenPaw-Data/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/agentscope-ai/QwenPaw-Data/releases/tag/v0.4.0
 [0.3.4]: https://github.com/agentscope-ai/QwenPaw-Data/compare/v0.3.3...v0.3.4

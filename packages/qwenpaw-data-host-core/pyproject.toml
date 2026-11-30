@@ -1,6 +1,6 @@
 [project]
 name = "qwenpaw-data-host-core"
-version = "0.4.1"
+version = "2.0.0"
 description = "Shared host foundation for QwenPaw-Data."
 readme = "README.md"
 license = "Apache-2.0"
@@ -21,9 +21,9 @@ requires-python = ">=3.11"
 dependencies = [
   "agentscope>=2.0.8,<2.1",
   "aiodocker>=0.27,<0.28",
-  "qwenpaw-data-skills>=0.4,<0.5",
-  "qwenpaw-data-auth>=0.4,<0.5",
-  "qwenpaw-data-tracing>=0.4,<0.5",
+  "qwenpaw-data-skills>=2.0,<3.0",
+  "qwenpaw-data-auth>=2.0,<3.0",
+  "qwenpaw-data-tracing>=2.0,<3.0",
   "alembic>=1.14,<2.0",
   "aiosqlite>=0.20,<1.0",
   "apscheduler>=3.10,<4.0",
