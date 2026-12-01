@@ -8,8 +8,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- Update the frontend lockfile's `cross-spawn` dependency to address a critical
-  Windows command-injection advisory.
+- Update frontend lockfiles to patched `cross-spawn` and `react-router`
+  versions, addressing critical and high-severity advisories.
 
 ## [2.0.0] - 2026-11-30
 
