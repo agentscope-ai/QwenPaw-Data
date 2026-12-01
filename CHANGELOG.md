@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Update the frontend lockfile's `cross-spawn` dependency to address a critical
+  Windows command-injection advisory.
+
 ## [2.0.0] - 2026-11-30
 
 [English](#200-release-highlights) · [中文](#200-版本亮点)
