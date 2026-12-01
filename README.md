@@ -25,9 +25,9 @@ For a complete system-level overview, see the [Technical Report](https://arxiv.o
 - **[2026-11]** 🎉 Through automatic skill evolution, QwenPaw-Data reaches 76.82% on [KramaBench](https://arxiv.org/abs/2506.06541), surpassing human experts (76.75%).
 - **[2026-07]** 🎉 QwenPaw-Data ranks first on [KramaBench](https://arxiv.org/abs/2506.06541) (68.32%) and [DAComp-DA](https://arxiv.org/abs/2512.04324) (62.38%). See the [Technical Report](https://arxiv.org/pdf/2607.11019).
 
-## QwenPaw-Data 2.0.0 (in preparation)
+## QwenPaw-Data 2.0.0
 
-**The coordinated 2.0.0 release is being prepared and is not yet available on PyPI.** The latest published release is [0.4.1](./CHANGELOG.md#041---2026-11-23).
+**2.0.0 is available on PyPI.** This coordinated release includes DataBridge CM 1.0, reviewed custom skill updates, and multi-agent collaboration. Read the release notes in [English](./CHANGELOG.md#200-release-highlights) or [中文](./CHANGELOG.md#200-版本亮点). The [GitHub release](https://github.com/agentscope-ai/QwenPaw-Data/releases/tag/v2.0.0) includes all seven packages and their checksums.
 
 The OSS local installation runs without a login or user accounts. Sessions,
 settlement items and scheduled jobs belong to the local identity. Use the

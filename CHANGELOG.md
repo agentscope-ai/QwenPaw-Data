@@ -6,13 +6,32 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [2.0.0] - Unreleased
+### Fixed
+
+- Update frontend lockfiles to patched `cross-spawn` and `react-router`
+  versions, addressing critical and high-severity advisories.
+
+## [2.0.0] - 2026-11-30
+
+[English](#200-release-highlights) · [中文](#200-版本亮点)
+
+### 2.0.0 release highlights
+
+- **Coordinated 2.0.0 packages:** All seven Python distributions ship together
+  at 2.0.0, including DataBridge CM 1.0, reviewed custom skill updates,
+  multi-agent collaboration, Host application contracts, and the standalone
+  Console.
 
 ### Changed
 
-- Set all seven coordinated Python distributions and their internal dependency
-  ranges to 2.0.0, aligning the OSS package line with the internal platform line.
-- This is a versioning preparation PR; it does not publish packages.
+- Release all seven Python packages together at 2.0.0.
+
+### 2.0.0 版本亮点
+
+- **协同发布 2.0.0：** 七个 Python 发行包统一为 2.0.0，包含 DataBridge CM
+  1.0、经审核的自定义技能更新、多智能体协作、Host 应用契约和独立控制台。
+
+**PyPI packages / 发布包 (2.0.0):** `qwenpaw-data-cli`, `qwenpaw-data-host-core`, `qwenpaw-data-context`, `qwenpaw-data-skills`, `qwenpaw-data-console`, `qwenpaw-data-auth`, `qwenpaw-data-tracing`.
 
 ## [0.4.1] - 2026-11-23
 
