@@ -38,7 +38,7 @@
   "overrides": {
     "@ant-design/icons": "npm:@agentscope-ai/icons-override-antd@6.0.0",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     },
     "decode-uri-component": "0.5.1",
     "dompurify": "3.4.18",
