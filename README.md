@@ -22,6 +22,9 @@ For a complete system-level overview, see the [Technical Report](https://arxiv.o
 
 ## News
 
+- **[2026-12]** 📝 QwenPaw-Data Technical Report 2.0 is coming soon.
+- **[2026-12]** 🎉 QwenPaw-Data ranks #1 on [DataAgentBench (DAB)](https://ucbepic.github.io/DataAgentBench/) (general track), scoring 90.33% with Claude Opus 5.5, 85.62% with Qwen4-Max, and 82.01% with Qwen3.8-Max.
+- **[2026-12]** 🎉 QwenPaw-Data ranks #1 on [BIRD-INTERACT](https://bird-interact.github.io/) (a-Interact), achieving 48.83% on Full (Qwen4-Max) and 41.33% on Lite (Qwen3.8-Max).
 - **[2026-11]** 🎉 Through automatic skill evolution, QwenPaw-Data reaches 76.82% on [KramaBench](https://arxiv.org/abs/2506.06541), surpassing human experts (76.75%).
 - **[2026-07]** 🎉 QwenPaw-Data ranks first on [KramaBench](https://arxiv.org/abs/2506.06541) (68.32%) and [DAComp-DA](https://arxiv.org/abs/2512.04324) (62.38%). See the [Technical Report](https://arxiv.org/pdf/2607.11019).
 
