@@ -144,6 +144,24 @@ def wait_for(path: Path) -> None:
         time.sleep(0.05)
 
 
+def wait_for_worker_count(root: Path, expected: int) -> None:
+    """Wait until exactly ``expected`` worker markers exist.
+
+    The launcher marks a service ready once its endpoints answer, which can
+    happen before every child has published its marker file. Counting markers
+    straight after the ready lock therefore races the last process start, so
+    wait for the count to settle instead of sampling it once.
+    """
+    deadline = time.monotonic() + 30
+    while True:
+        count = len(list(root.glob("worker-*")))
+        if count == expected:
+            return
+        if time.monotonic() > deadline:
+            pytest.fail(f"Expected {expected} workers, found {count}")
+        time.sleep(0.05)
+
+
 def test_invalid_config_exits_before_starting_services(stack):
     root, start = stack
     (root / ".env.chat-setup.json").write_text("[]")
@@ -263,7 +281,7 @@ def test_separate_services_coexist_and_setup_reuses_both(stack):
     host = start(service="host", FIXTURE_MIN_WORKERS="2")
     wait_for(root / ".env.cm.services.lock/ready")
     wait_for(root / ".env.host.services.lock/ready")
-    assert len(list(root.glob("worker-*"))) == 5
+    wait_for_worker_count(root, 5)
     for selection in ("all", "host"):
         duplicate = start(service=selection, FIXTURE_MIN_WORKERS="2")
         output, _ = duplicate.communicate(timeout=15)
@@ -275,13 +293,15 @@ def test_separate_services_coexist_and_setup_reuses_both(stack):
     assert (root / "setup-called").exists()
     host.terminate()
     host.communicate(timeout=15)
-    assert cm.poll() is None and len(list(root.glob("worker-*"))) == 3
+    assert cm.poll() is None
+    wait_for_worker_count(root, 3)
     replacement = start(service="host", FIXTURE_MIN_WORKERS="2")
     wait_for(root / ".env.host.services.lock/ready")
     assert replacement.poll() is None and cm.poll() is None
     cm.terminate()
     cm.communicate(timeout=15)
-    assert replacement.poll() is None and len(list(root.glob("worker-*"))) == 2
+    assert replacement.poll() is None
+    wait_for_worker_count(root, 2)
 
 
 def test_selected_service_detects_child_exit_and_cleans_up(stack):
