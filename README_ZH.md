@@ -73,7 +73,7 @@ QwenPaw-Data 通过五个协同组件实现这三条原则：
 ## 架构概览
 
 <p align="center">
-  <img src="assets/architecture_2.0_zh.png" alt="QwenPaw-Data 2.0 架构：任务执行与受控的跨任务改进" width="1000" />
+  <img src="assets/architecture_2.0.png" alt="QwenPaw-Data 2.0 架构：任务执行与受控的跨任务改进" width="1000" />
 </p>
 
 DataBridge 将分散的企业信息源转化为可治理的语义基底，以本体和关联的图资产组织。知识图（Knowledge Graph）捕获业务实体、定义、事件和规则；元数据图（Metadata Graph）把逻辑层的指标定义、维度和计算，与物理层的数据源、字段和关联分开描述；用户图（User Graph）记录用户角色、偏好、常用指标和已确认的口径理解。共享定义由企业管理员维护，用户确认的范围化口径只对该用户生效。
