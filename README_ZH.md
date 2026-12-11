@@ -22,7 +22,7 @@ QwenPaw-Data 围绕**事实**、**方法**与**执行**三个核心维度组织�
 
 ## 新闻
 
-- **[2026-12]** 📝 QwenPaw-Data 技术报告 2.0 即将发布（Coming Soon）。
+- **[2026-12]** 📝 QwenPaw-Data 技术报告 2.0 已发布，详见[技术报告 2.0](./docs/Technical_Report_2.0.pdf)。
 - **[2026-12]** 🎉 QwenPaw-Data 在 [DataAgentBench（DAB）](https://ucbepic.github.io/DataAgentBench/) 通用赛道位列第一，使用 Claude Opus 5.5、Qwen4-Max 和 Qwen3.8-Max 分别取得 90.33%、85.62% 和 82.01%。
 - **[2026-12]** 🎉 QwenPaw-Data 在 [BIRD-INTERACT](https://bird-interact.github.io/)（a-Interact 模式）位列第一，在 Full（Qwen4-Max）和 Lite（Qwen3.8-Max）上分别取得 48.83% 和 41.33%。
 - **[2026-11]** 🎉 经过 Skill Evolution，QwenPaw-Data 在 [KramaBench](https://arxiv.org/abs/2506.06541) 上的准确率提升至 76.82%，突破人类专家水平（76.75%）。
