@@ -1,4 +1,4 @@
-# QwenPaw-Data: Bridging Facts, Methodology, and Execution for Autonomous Enterprise Data Analytics
+# QwenPaw-Data 2.0: An Agentic Data System for Reliable and Adaptive Enterprise Analytics
 
 [中文 README](./README_ZH.md)
 
@@ -14,15 +14,15 @@
 
 Use the [standalone browser Console](#browser-console) to ask questions about your data, follow the analysis, and open the resulting reports. No QwenPaw App installation or user account is required.
 
-Enterprise data analysis is becoming a distinct frontier for autonomous agents. It operates in an open, ambiguous, and continuously evolving environment: business concepts must be grounded to the right entities, analytical procedures must be reproducible despite fuzzy feedback, and long-horizon workflows must execute over real enterprise data while preserving artifacts, provenance, and opportunities for human intervention.
+Enterprise data analysis is moving from agents completing individual requests toward sustained collaboration among users, systems, and enterprise environments. This shift raises three system problems: enterprise data and business information change continuously; users are diverse and their intent is often ambiguous; and a fixed analytical harness must keep up with both.
 
-QwenPaw-Data organizes its system design around three core dimensions: **facts**, **methodology**, and **execution**. It consolidates heterogeneous enterprise assets from warehouses, dashboards, business documents, interaction logs, and historical tasks into governed and evolvable analytical context, then turns natural-language requests into end-to-end workflows spanning data understanding, retrieval, analysis, report generation, and decision support.
+QwenPaw-Data 2.0 is organized around three design principles: the **data-native** principle treats the dataset as the basic unit of analysis and keeps the evidence behind every conclusion; **semantic grounding** connects user questions to business meaning, computational definitions, and physical data; and **human-system co-evolution** turns interactions among users, the system, and the enterprise environment into analytical iteration within a task and into revisions of knowledge, methods, and the harness across tasks. **DataBridge** organizes enterprise semantics, data mappings, and the user graph; **Host** and **Skill-Hub** execute reusable analytical methods and preserve intermediate artifacts; **Self-Judge** reviews requirements, process, and evidence in a separate context; and **RSI** turns task records and user feedback into candidate revisions that are validated before they take effect.
 
-For a complete system-level overview, see the [Technical Report](https://arxiv.org/pdf/2607.11019).
+For a complete system-level overview, see the [Technical Report 2.0](./docs/Technical_Report_2.0.pdf). The [1.0 report](https://arxiv.org/pdf/2607.11019) describes the earlier architecture in detail.
 
 ## News
 
-- **[2026-12]** 📝 QwenPaw-Data Technical Report 2.0 is coming soon.
+- **[2026-12]** 📝 QwenPaw-Data Technical Report 2.0 is released. See the [Technical Report 2.0](./docs/Technical_Report_2.0.pdf).
 - **[2026-12]** 🎉 QwenPaw-Data ranks #1 on [DataAgentBench (DAB)](https://ucbepic.github.io/DataAgentBench/) (general track), scoring 90.33% with Claude Opus 5.5, 85.62% with Qwen4-Max, and 82.01% with Qwen3.8-Max.
 - **[2026-12]** 🎉 QwenPaw-Data ranks #1 on [BIRD-INTERACT](https://bird-interact.github.io/) (a-Interact), achieving 48.83% on Full (Qwen4-Max) and 41.33% on Lite (Qwen3.8-Max).
 - **[2026-11]** 🎉 Through automatic skill evolution, QwenPaw-Data reaches 76.82% on [KramaBench](https://arxiv.org/abs/2506.06541), surpassing human experts (76.75%).
@@ -54,37 +54,39 @@ The metadata graph connects the SQLite data source to its table and the table to
 
 ## Core Idea
 
-The design principle of QwenPaw-Data is to decompose enterprise data analysis according to the core questions an AI-native data agent must answer:
+Three system problems shape the design: enterprise data and business information change continuously; users are diverse and their intent is often ambiguous; and a fixed analytical harness must keep up with both. QwenPaw-Data 2.0 answers them with three design principles.
 
-- **What facts to use**: the agent needs governed evidence for business concepts, metrics, dimensions, tables, lineage, and historical context.
-- **How to analyze**: the agent needs reusable analytical methodology instead of ad-hoc reasoning for every request.
-- **How to run**: the agent needs a controllable runtime for long-horizon, artifact-centric workflows.
-- **How to improve**: the agent needs to judge its own results and turn user feedback into lasting improvements.
+- **Data-native**: the dataset is the basic unit of analysis. Exploration proceeds through successive dataset transformations, and the evidence behind each conclusion is preserved.
+- **Semantic grounding**: user questions are progressively connected to business meaning, computational definitions, and physical data, so a request becomes an executable operation rather than a best-guess query.
+- **Human-system co-evolution**: interactions among users, the system, and the enterprise environment drive analytical iteration within a task, and revision of knowledge, methods, and the harness across tasks.
 
-QwenPaw-Data implements this decomposition through four collaborative subsystems:
+QwenPaw-Data implements these principles through five collaborating components:
 
-| Subsystem | Role | What it manages |
+| Component | Role | What it manages |
 | --- | --- | --- |
-| **DataBridge** | Evidence grounding | Metadata, business knowledge, user context, metric definitions, data lineage, and task-specific evidence. |
-| **Skill-Hub** | Method orchestration | Routing, planning, workflow, and atomic analytical skills, together with references, scripts, and quality expectations. |
+| **DataBridge** | Semantic substrate | Ontology and graph assets for enterprise semantics, metric definitions, data lineage, data mappings, and the user graph. |
+| **Skill-Hub** | Method reuse | Routing, planning, workflow, and atomic analytical skills, together with references, scripts, and quality expectations. |
 | **Host** | Execution control | Task planning and state, agent orchestration, tool invocation, human-in-the-loop control, configurable workspace execution, artifact registry, and recovery. |
-| **User Attention Loop** | Quality judgment and feedback | Self-Judge for in-session and post-session result review; Feedback Loop for capturing user and task signals, distilling them, and delivering graded updates to DataBridge and Skill-Hub. |
+| **Self-Judge** | Independent review | Requirements, process, and evidence reviewed in a separate context, within the session and afterwards. |
+| **RSI** | Controlled improvement | Task records and user feedback turned into candidate revisions, separated into repair, upgrade, and reuse, and validated before they take effect. |
 
-Together, the four subsystems provide four data-centric capabilities: trustworthy fact grounding, codified analytical methodology, controllable long-horizon execution, and self-evolving data assets.
+Together these components keep analysis grounded in enterprise evidence, reusable across tasks, and improvable under version control, reproducible environments, and benchmark comparison.
 
 ## Architecture Overview
 
 <p align="center">
-  <img src="assets/architecture.png" alt="QwenPaw-Data architecture overview" width="900" />
+  <img src="assets/architecture_2.0.png" alt="QwenPaw-Data 2.0 architecture: task execution and governed cross-task improvement" width="1000" />
 </p>
 
-DataBridge turns scattered enterprise sources into a governed semantic substrate. Its metadata graph describes databases, tables, columns, metrics, dimensions, and lineage; its knowledge graph captures business entities, definitions, rules, and organizational context; and its user graph captures user roles, preferences, frequently used metrics, and confirmed interpretations.
+DataBridge turns scattered enterprise sources into a governed semantic substrate, organized through an ontology and its graph assets. Its knowledge graph captures business entities, definitions, events, and rules; its metadata graph separates a logical layer holding metric definitions, dimensions, and calculations from a physical layer holding sources, fields, and joins; and its user graph records user roles, preferences, frequently used metrics, and confirmed interpretations. Shared definitions are maintained by enterprise administrators, while a user-confirmed scoped convention applies only to that user.
 
-Skill-Hub sits above this substrate as the method subsystem. It organizes reusable skills from coarse-grained task routing and planning down to workflow-level procedures and atomic analytical operations such as anomaly detection, dimensional drill-down, attribution, visualization, and evidence summarization.
+Skill-Hub holds the reusable methods. It organizes skills from coarse-grained task routing and planning down to workflow-level procedures and atomic analytical operations such as anomaly detection, dimensional drill-down, attribution, visualization, and evidence summarization, and combines them with business evidence from DataBridge and the data retrieved for the current task.
 
-Host makes the facts and methods executable. It reads skill specifications, references, and scripts, materializes them into a DAG execution graph, schedules independent branches in parallel, exposes tools for SQL, Python, file operations, and report construction, and records intermediate and final artifacts.
+Host makes the methods executable under control. It reads skill specifications, references, and scripts, materializes them into a DAG execution graph, schedules independent branches in parallel, exposes tools for SQL, Python, file operations, and report construction, keeps workspace state recoverable, and records intermediate and final artifacts together with their provenance.
 
-User Attention Loop closes the loop. Self-Judge reviews the trajectories and artifacts produced by Host, both within the session and independently afterwards, against methodology rubrics from Skill-Hub and semantic constraints from DataBridge. Feedback Loop turns user confirmations, corrections, and task signals into graded updates: semantic updates flow back to DataBridge, method updates flow back to Skill-Hub, and a benchmark store with an evaluation suite measures each change.
+Self-Judge keeps the review independent. Working in a separate context, it checks the clarified requirements, the execution process, and the evidence behind findings against methodology rubrics from Skill-Hub and semantic constraints from DataBridge, both within the session and afterwards. It raises the chance of catching a deviation early; it is not a guarantee that a conclusion is correct.
+
+RSI carries improvement across tasks. Task records and user feedback are turned into candidate revisions, separated into repairing a capability that did not behave as expected, upgrading one limited by the current architecture, and consolidating a confirmed definition or method worth reusing. Each candidate is tested on comparable data, semantics, and system versions, checking that the original problem is resolved, that completed tasks still complete, and that unrelated capabilities have not regressed, before it is released under version control with a rollback path. Semantic revisions return to DataBridge and method revisions to Skill-Hub.
 
 ## End-to-End Walkthrough
 
@@ -102,7 +104,7 @@ The following walkthrough introduces the system through a typical example: **"an
 
 **Report generation.** Host uses report-generation skills to organize findings, charts, methods, and source links into a decision-ready report. DataBridge supplies provenance and references so each headline conclusion remains connected to the metric definition, retrieved data, and analysis path that produced it.
 
-**Self-evolution.** The task does not end when the report is delivered. User Attention Loop takes over: Self-Judge reviews the result, and Feedback Loop turns execution traces, user feedback, new analysis demands, and confirmed metric definitions into update signals for DataBridge and Skill-Hub, turning a completed task into reusable experience for the next similar analysis.
+**Self-evolution.** The task does not end when the report is delivered. Self-Judge reviews the result, and RSI turns execution traces, user feedback, new analysis demands, and confirmed metric definitions into candidate revisions for DataBridge and Skill-Hub, turning a completed task into reusable experience for the next similar analysis.
 
 ## What QwenPaw-Data Can Support
 
