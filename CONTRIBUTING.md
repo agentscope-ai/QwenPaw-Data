@@ -61,6 +61,8 @@ Please add or update tests alongside behavior changes. Package tests live in
 ## Reporting Issues
 
 - Bugs and feature requests: GitHub Issues.
+- Questions about contributing, or coordinating a larger change: email
+  [qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com).
 - Security vulnerabilities: **do not** open a public issue — see
   [SECURITY.md](SECURITY.md).
 
