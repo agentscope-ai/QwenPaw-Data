@@ -5,6 +5,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/qwenpaw-data-cli?label=PyPI)](https://pypi.org/project/qwenpaw-data-cli/)
 [![CI](https://github.com/agentscope-ai/QwenPaw-Data/actions/workflows/ci.yml/badge.svg)](https://github.com/agentscope-ai/QwenPaw-Data/actions/workflows/ci.yml)
+[![Contact](https://img.shields.io/badge/Contact-qwenpawdata%40alibabacloud.com-blue)](mailto:qwenpawdata@alibabacloud.com)
 
 <p align="center">
   <img src="assets/brand.png" alt="QwenPaw-Data" width="480" />
@@ -477,6 +478,11 @@ printf %s 'your-long-random-token' | shasum -a 256
 - [安全策略](./SECURITY.md)
 - [支持渠道与版本策略](./SUPPORT.md)
 - [变更日志](./CHANGELOG.md)
+
+## 联系我们
+
+关于系统本身、技术报告，或研究合作，欢迎邮件联系
+[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com)。
 
 ## 开源许可
 

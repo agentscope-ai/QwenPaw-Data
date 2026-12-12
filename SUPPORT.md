@@ -9,6 +9,10 @@ single-user deployments.
   for setup questions, usage help, and design discussions.
 - Use [GitHub Issues](https://github.com/agentscope-ai/QwenPaw-Data/issues) for
   reproducible bugs and scoped feature requests.
+- For questions about the project, the technical report, or research and
+  collaboration, email
+  [qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com). Use
+  Issues and Discussions for anything that needs to stay trackable in public.
 - Follow [`SECURITY.md`](SECURITY.md) for vulnerabilities. Never disclose a
   security issue or credential in a public issue or discussion.
 

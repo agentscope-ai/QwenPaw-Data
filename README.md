@@ -5,6 +5,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/qwenpaw-data-cli?label=PyPI)](https://pypi.org/project/qwenpaw-data-cli/)
 [![CI](https://github.com/agentscope-ai/QwenPaw-Data/actions/workflows/ci.yml/badge.svg)](https://github.com/agentscope-ai/QwenPaw-Data/actions/workflows/ci.yml)
+[![Contact](https://img.shields.io/badge/Contact-qwenpawdata%40alibabacloud.com-blue)](mailto:qwenpawdata@alibabacloud.com)
 
 <p align="center">
   <img src="assets/brand.png" alt="QwenPaw-Data" width="480" />
@@ -505,6 +506,12 @@ Operational and release references:
 - [Security policy](./SECURITY.md)
 - [Support and version policy](./SUPPORT.md)
 - [Changelog](./CHANGELOG.md)
+
+## Contact
+
+For questions about the system, the technical report, or research
+collaboration, email
+[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com).
 
 ## License
 
