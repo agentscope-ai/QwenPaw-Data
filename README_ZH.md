@@ -481,8 +481,9 @@ printf %s 'your-long-random-token' | shasum -a 256
 
 ## 联系我们
 
-关于系统本身、技术报告，或研究合作，欢迎邮件联系
-[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com)。
+欢迎开发者和研究者邮件联系
+[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com)，
+聊系统本身、技术报告，或合作。
 
 ## 开源许可
 

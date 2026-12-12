@@ -509,9 +509,9 @@ Operational and release references:
 
 ## Contact
 
-For questions about the system, the technical report, or research
-collaboration, email
-[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com).
+Developers and researchers are welcome to reach the team at
+[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com) — for
+questions about the system, the technical report, or collaboration.
 
 ## License
 
