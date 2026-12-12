@@ -455,8 +455,9 @@ Notes for the `docker` backend:
 
 ## Security Model and Known Limitations
 
-QwenPaw-Data is designed for **local-first, single-user deployments**. Read this
-section before exposing any service beyond `127.0.0.1`.
+QwenPaw-Data is designed for **local-first deployments**, with an optional
+multi-user mode (`QWENPAW_DATA_AUTH_MODE=multi-user`). Read this section before
+exposing any service beyond `127.0.0.1`.
 
 - **Network**: all services bind to `127.0.0.1` by default. Exposing them
   (`--host 0.0.0.0`, `FRONTEND_HOST`, `QWENPAW_DATA_MCP_HOST`) is an explicit

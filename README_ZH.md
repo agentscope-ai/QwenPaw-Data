@@ -431,7 +431,8 @@ export QWENPAW_DATA_WORKSPACE_BACKEND=docker
 
 ## 安全模型与已知限制
 
-QwenPaw-Data 面向**本地优先、单用户部署**设计。将任何服务暴露到
+QwenPaw-Data 面向**本地优先部署**设计，并提供可选的多用户模式
+（`QWENPAW_DATA_AUTH_MODE=multi-user`）。将任何服务暴露到
 `127.0.0.1` 之外前，请先阅读本节。
 
 - **网络**：所有服务默认仅绑定 `127.0.0.1`。对外暴露（`--host 0.0.0.0`、
@@ -481,9 +482,8 @@ printf %s 'your-long-random-token' | shasum -a 256
 
 ## 联系我们
 
-欢迎开发者和研究者邮件联系
-[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com)，
-聊系统本身、技术报告，或合作。
+开发者与研究者如有系统、技术报告或合作方面的问题，
+欢迎邮件联系 [qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com)。
 
 ## 开源许可
 

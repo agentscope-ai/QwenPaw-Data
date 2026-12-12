@@ -1,7 +1,7 @@
 # Support
 
-QwenPaw-Data is community-supported software intended for local-first,
-single-user deployments.
+QwenPaw-Data is community-supported software for self-hosted deployments,
+whether a single local user or a multi-user installation.
 
 ## Where to ask
 
