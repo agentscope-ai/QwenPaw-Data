@@ -2,14 +2,15 @@
 
 ## Supported Versions
 
-QwenPaw-Data is pre-1.0 software. Only the latest release on the default
-branch receives security fixes.
+Security fixes are released for the newest version on the default branch only.
+Older releases, including 1.x, no longer receive fixes.
 
 ## Deployment Model
 
-QwenPaw-Data is designed for **local-first, single-user deployments**. All
-services bind to `127.0.0.1` by default. Before exposing any service beyond
-loopback, read the "Security Model and Known Limitations" section in
+QwenPaw-Data is designed for **local-first deployments**, with an optional
+multi-user mode (`QWENPAW_DATA_AUTH_MODE=multi-user`). All services bind to
+`127.0.0.1` by default. Before exposing any service beyond loopback, read the
+"Security Model and Known Limitations" section in
 `README.md` and configure `QWENPAW_DATA_API_TOKEN` or scoped `QWENPAW_DATA_API_KEYS`,
 plus an exact `QWENPAW_DATA_CORS_ORIGINS` origin allowlist.
 

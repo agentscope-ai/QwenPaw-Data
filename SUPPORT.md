@@ -1,7 +1,7 @@
 # Support
 
-QwenPaw-Data is pre-1.0, community-supported software intended for local-first,
-single-user deployments.
+QwenPaw-Data is community-supported software for self-hosted deployments,
+whether a single local user or a multi-user installation.
 
 ## Where to ask
 
@@ -9,6 +9,10 @@ single-user deployments.
   for setup questions, usage help, and design discussions.
 - Use [GitHub Issues](https://github.com/agentscope-ai/QwenPaw-Data/issues) for
   reproducible bugs and scoped feature requests.
+- Developers and researchers can email
+  [qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com) for
+  questions about the project, the technical report, or collaboration. Use
+  Issues and Discussions for anything that needs to stay trackable in public.
 - Follow [`SECURITY.md`](SECURITY.md) for vulnerabilities. Never disclose a
   security issue or credential in a public issue or discussion.
 
@@ -19,9 +23,11 @@ business data from logs before posting.
 
 ## Version policy
 
-Only the latest release line receives fixes before 1.0. Minor releases may
-contain breaking changes; patch releases are intended to remain compatible
-within a minor line. Supported platform and dependency versions are listed in
+QwenPaw-Data follows Semantic Versioning starting with 2.0.0. Major releases
+may contain breaking changes, and deprecations are announced in
+`CHANGELOG.md` whenever practical. Patch releases are intended to remain API
+compatible within the same minor line. Only the latest release line receives
+fixes. Supported platform and dependency versions are listed in
 [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 
 Community support is best-effort and has no response-time SLA. Maintainers may

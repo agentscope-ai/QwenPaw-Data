@@ -191,7 +191,8 @@ port as CM.
   the graph store online (only "weave" requires it).
 - Error protocol: `/api/semantic-config/*` returns
   `{timestamp,status,error,message}`; CM `/api/v1/*` keeps its own protocol.
-- Positioning: designed for **local-first, single-user deployments**. All API
+- Positioning: designed for **local-first deployments**, with an optional
+  multi-user mode (`QWENPAW_DATA_AUTH_MODE=multi-user`). All API
   routes require Bearer token authentication (`QWENPAW_DATA_API_TOKEN` or scoped
   `QWENPAW_DATA_API_KEYS`); only liveness endpoints are exempt. Review the security
   model in the repository root README before exposing anything beyond

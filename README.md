@@ -5,6 +5,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/qwenpaw-data-cli?label=PyPI)](https://pypi.org/project/qwenpaw-data-cli/)
 [![CI](https://github.com/agentscope-ai/QwenPaw-Data/actions/workflows/ci.yml/badge.svg)](https://github.com/agentscope-ai/QwenPaw-Data/actions/workflows/ci.yml)
+[![Contact](https://img.shields.io/badge/Contact-qwenpawdata%40alibabacloud.com-blue)](mailto:qwenpawdata@alibabacloud.com)
 
 <p align="center">
   <img src="assets/brand.png" alt="QwenPaw-Data" width="480" />
@@ -454,8 +455,9 @@ Notes for the `docker` backend:
 
 ## Security Model and Known Limitations
 
-QwenPaw-Data is designed for **local-first, single-user deployments**. Read this
-section before exposing any service beyond `127.0.0.1`.
+QwenPaw-Data is designed for **local-first deployments**, with an optional
+multi-user mode (`QWENPAW_DATA_AUTH_MODE=multi-user`). Read this section before
+exposing any service beyond `127.0.0.1`.
 
 - **Network**: all services bind to `127.0.0.1` by default. Exposing them
   (`--host 0.0.0.0`, `FRONTEND_HOST`, `QWENPAW_DATA_MCP_HOST`) is an explicit
@@ -505,6 +507,12 @@ Operational and release references:
 - [Security policy](./SECURITY.md)
 - [Support and version policy](./SUPPORT.md)
 - [Changelog](./CHANGELOG.md)
+
+## Contact
+
+Developers and researchers are welcome to reach the team at
+[qwenpawdata@alibabacloud.com](mailto:qwenpawdata@alibabacloud.com) — for
+questions about the system, the technical report, or collaboration.
 
 ## License
 
