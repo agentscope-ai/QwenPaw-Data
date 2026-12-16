@@ -17,6 +17,7 @@ from qwenpaw_data.host.core.api.routers import api_router, legacy_api_router
 from qwenpaw_data.host.core.channels import ChannelManager
 from qwenpaw_data.host.core.cron.manager import CronManager
 from qwenpaw_data.host.core.db.engine import get_session_factory, init_db, reset_engine
+from qwenpaw_data.host.core.providers.usage import usage_writer
 from qwenpaw_data.host.core.settings.db import validate_legacy_store_mode
 from qwenpaw_data.host.core.tracing import (
     tracer_install,
@@ -62,6 +63,7 @@ async def lifespan(app: FastAPI):
         cleanup.callback(reset_hub)
         reset_hub()
         await init_db()
+        await cleanup.enter_async_context(usage_writer())
         from qwenpaw_data.host.core.applications import applications
         for application in applications().values():
             await application.startup(app, cleanup)

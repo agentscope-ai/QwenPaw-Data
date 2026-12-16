@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Batch Host model usage writes in the background. Statistics can lag briefly
+  and may be incomplete during overload or database outages.
+
 ### Fixed
 
 - Update frontend lockfiles to patched `cross-spawn` and `react-router`
