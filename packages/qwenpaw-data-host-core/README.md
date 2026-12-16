@@ -214,7 +214,7 @@ configured active model from preferences and falls back to env vars.
 
 ### SSE stream objects
 
-Each SSE frame carries `id` (dense per-chat sequence number), `event`
+Each SSE frame carries `id` (increasing per-chat sequence number), `event`
 (object type), and a JSON body discriminated on `object`:
 
 `response` (created/in_progress/completed/failed/cancelled, terminal frames
@@ -222,6 +222,17 @@ close the stream) · `message` / `content` (assistant text, reasoning, tool
 calls and outputs, media) · `task_status` (DAG plan snapshots) ·
 `biz_event` / `segment` / `artifact.registered` / `followup.generated`
 (reserved; producers arrive in later waves).
+
+The Host subscribes before reading the first page of history. A local
+publisher pushes events directly. If a reader falls behind, misses a sequence
+or connects to a different worker, the Host replays the database log from
+the last delivered ID. No connection is held while waiting or sending.
+
+Content deltas can be visible locally before their batch commits. One batch
+may be writing while the next fills. A process crash can lose buffered deltas.
+Complete messages and terminal responses wait for durable storage. Terminal
+cleanup removes temporary content and in-progress messages, so a replay may
+skip sequence numbers. Use the complete message as the authoritative text.
 
 ### Environment variables
 
@@ -232,6 +243,8 @@ calls and outputs, media) · `task_status` (DAG plan snapshots) ·
 - `QWENPAW_DATA_PREFS_MASTER_SECRET` — hex secret (≥32 bytes) to encrypt stored provider API keys at rest
 - `QWENPAW_DATA_CORS_ALLOW_ORIGINS` — comma-separated origins (default loopback)
 - `QWENPAW_DATA_STREAM_SSE_HEARTBEAT_SECONDS` — keepalive interval (default 15)
+- `QWENPAW_DATA_STREAM_SSE_REPLAY_SECONDS` — fallback replay interval in seconds (default 1)
+- `QWENPAW_DATA_STREAM_SSE_QUEUE_SIZE` — maximum live events per SSE reader (default 256)
 - `QWENPAW_DATA_FOLLOWUP_ENABLED` — `0` disables follow-up question recommendation (default on)
 - `QWENPAW_DATA_MODEL_PROVIDER` / `_NAME` / `_API_KEY` / `_BASE_URL` — model config fallback when no active model is set via preferences
 

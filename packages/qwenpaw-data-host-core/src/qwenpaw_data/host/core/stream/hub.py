@@ -28,15 +28,32 @@ class EventHub:
 
     async def publish(self, chat_id: str, obj: StreamObject) -> None:
         for q in list(self._subs.get(chat_id, ())):
-            await q.put(obj)
+            self._offer(q, obj)
 
     async def close(self, chat_id: str) -> None:
         for q in list(self._subs.get(chat_id, ())):
-            await q.put(self._close_signal)
+            self._offer(q, self._close_signal)
 
-    def attach(self, chat_id: str) -> asyncio.Queue[StreamObject | object]:
+    def _offer(self, q: asyncio.Queue, item: object) -> None:
+        # Only consumers with a durable replay cursor opt into bounded queues.
+        # On overflow invalidate the live tail; a slow connection must never
+        # hold up this chat's publisher or any other subscriber.
+        if q.full():
+            while not q.empty():
+                q.get_nowait()
+            item = self._close_signal
+        q.put_nowait(item)
+
+    async def receive(self, q: asyncio.Queue) -> StreamObject | None:
+        """None means the consumer must recheck the durable log."""
+        item = await q.get()
+        return None if item is self._close_signal else cast(StreamObject, item)
+
+    def attach(
+        self, chat_id: str, *, maxsize: int = 0
+    ) -> asyncio.Queue[StreamObject | object]:
         """Register a subscriber queue synchronously; consume it with :meth:`iterate`."""
-        q: asyncio.Queue[StreamObject | object] = asyncio.Queue()
+        q: asyncio.Queue[StreamObject | object] = asyncio.Queue(maxsize)
         self._subs[chat_id].add(q)
         return q
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from qwenpaw_data.host.core.api.models.stream_objects import (
@@ -48,8 +48,10 @@ class ChatEventRepository:
         chat.updated_at = last.created_at
         await self.db.flush()
 
-    async def read_after(self, chat_id: str, after: int) -> list[StreamObject]:
-        result = await self.db.scalars(
+    async def read_after(
+        self, chat_id: str, after: int, *, limit: int | None = None
+    ) -> list[StreamObject]:
+        query = (
             select(ChatEventRow)
             .where(
                 ChatEventRow.chat_id == chat_id,
@@ -57,6 +59,9 @@ class ChatEventRepository:
             )
             .order_by(ChatEventRow.sequence_number)
         )
+        if limit is not None:
+            query = query.limit(limit)
+        result = await self.db.scalars(query)
         return [_parse_row(row) for row in result.all()]
 
     async def read_mcp_connections(self, chat_id: str) -> list[StreamObject]:
@@ -164,38 +169,38 @@ class ChatEventRepository:
 
     async def delete_chat_content(self, chat_id: str) -> None:
         """Delete this chat's ``content`` rows and in-progress ``message`` rows."""
-        rows = (
-            await self.db.scalars(
-                select(ChatEventRow).where(
-                    ChatEventRow.chat_id == chat_id,
-                    ChatEventRow.object.in_(("content", "message")),
-                )
+        await self.db.execute(
+            delete(ChatEventRow)
+            .where(
+                ChatEventRow.chat_id == chat_id,
+                (ChatEventRow.object == "content")
+                | (
+                    (ChatEventRow.object == "message")
+                    & (ChatEventRow.payload["status"].as_string() == "in_progress")
+                ),
             )
-        ).all()
-        for row in rows:
-            if row.object == "content":
-                await self.db.delete(row)
-                continue
-            if (row.payload or {}).get("status") == "in_progress":
-                await self.db.delete(row)
-        await self.db.flush()
+            .execution_options(synchronize_session=False)
+        )
 
     async def add_many(self, events: list[ChatEventRecord]) -> None:
-        for event in events:
-            self.db.add(
-                ChatEventRow(
-                    chat_id=event.chat_id,
-                    sequence_number=event.sequence_number,
-                    object=event.object,
-                    session_id=event.session_id,
-                    user_id=self.identity.user_id,
-                    tenant_id=self.identity.tenant_id,
-                    workspace_id=self.identity.workspace_id,
-                    payload=event.payload,
-                    created_at=event.created_at,
-                )
+        if events:
+            await self.db.execute(
+                ChatEventRow.__table__.insert(),
+                [
+                    {
+                        "chat_id": event.chat_id,
+                        "sequence_number": event.sequence_number,
+                        "object": event.object,
+                        "session_id": event.session_id,
+                        "user_id": self.identity.user_id,
+                        "tenant_id": self.identity.tenant_id,
+                        "workspace_id": self.identity.workspace_id,
+                        "payload": event.payload,
+                        "created_at": event.created_at,
+                    }
+                    for event in events
+                ],
             )
-        await self.db.flush()
 
 
 def _parse_row(row: ChatEventRow) -> StreamObject:
