@@ -262,3 +262,27 @@ ${QWENPAW_DATA_HOME:-~/.qwenpaw-data}/host/
 
 Directories are created lazily by their writers. The Host does not read or
 migrate the historical `${QWENPAW_DATA_HOME}/agents/default` layout.
+
+## Optional rollout traces
+
+On a dedicated evaluation worker, set `QWENPAW_DATA_ROLLOUT_DIR` to a
+private absolute directory outside every agent workspace. Leave it unset
+to disable capture (default). This setting applies to all main DataAgent
+turns in that worker. Set `QWENPAW_DATA_ROLLOUT_SOURCE` to `student` or
+`teacher` (default `unassigned`) and `QWENPAW_DATA_ROLLOUT_POLICY` to
+the deployed model and policy revision (default model name).
+
+Each turn gets a private `episode-*/` directory. The main model middleware
+captures SDK request parameters after formatting, public assistant actions,
+usage, latency and tool outputs. It excludes auxiliary model calls.
+The SDK observer supports the OpenAI and DashScope chat clients used by
+the Host. Verify request parity when upgrading those clients.
+
+Read only episodes with a published `manifest.json`. Verify all SHA-256
+digests, the turn status, capture completeness and the actual answer before
+considering a sample for training. A capture failure, including queue
+overflow or rejected private fields, leaves no published manifest.
+Failed or interrupted turns can have diagnostic manifests. Captured files
+contain sensitive prompts and tool data. Restrict access and retention,
+keep grading data separate and review contents before export. Pattern
+checks cannot guarantee removal of sensitive information.
