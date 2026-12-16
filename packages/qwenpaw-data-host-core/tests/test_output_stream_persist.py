@@ -156,6 +156,63 @@ async def _prepare_db() -> tuple[str, str]:
     return "ses_1", "chat_1"
 
 
+async def test_sse_disconnect_finishes_current_poll_and_returns_connection(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from qwenpaw_data.host.core.api.routers.events import chat_events
+    from qwenpaw_data.host.core.db.engine import get_engine
+
+    session_id, chat_id = await _prepare_db()
+    stream = OutputStream(
+        get_session_factory(),
+        session_id=session_id,
+        chat_id=chat_id,
+        identity=_IDENTITY,
+        last_sequence_number=-1,
+    )
+    await stream.response_in_progress()
+    polling = asyncio.Event()
+    disconnect = asyncio.Event()
+    read_finished = asyncio.Event()
+    read_after = ChatEventRepository.read_after
+
+    async def pause_in_poll(self, chat_id, after):
+        batch = await read_after(self, chat_id, after)
+        # Disconnect with a real connection checked out, between the two reads.
+        polling.set()
+        await disconnect.wait()
+        read_finished.set()
+        return batch
+
+    async def receive():
+        await polling.wait()
+        asyncio.get_running_loop().call_soon(disconnect.set)
+        return {"type": "http.disconnect"}
+
+    monkeypatch.setattr(ChatEventRepository, "read_after", pause_in_poll)
+    try:
+        response = await chat_events(
+            SimpleNamespace(is_disconnected=AsyncMock(return_value=False)),
+            session_id,
+            chat_id,
+            identity=_IDENTITY,
+            after_sequence_number=-1,
+            last_event_id=None,
+        )
+        # ASGI 2.3 uses Starlette's disconnect listener to cancel the stream.
+        scope = {"type": "http", "asgi": {"spec_version": "2.3"}}
+        send = AsyncMock()
+        await asyncio.wait_for(response(scope, receive, send), timeout=3)
+        assert read_finished.is_set()
+        assert get_engine().pool.checkedout() == 0
+        assert [call.args[0]["type"] for call in send.await_args_list] == [
+            "http.response.start"
+        ]
+    finally:
+        await reset_engine()
+
+
 async def test_sse_waits_for_terminal_publication_after_chat_status_commit():
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
