@@ -6,7 +6,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from agentscope.event import EventBase, EventType
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -14,6 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from qwenpaw_data.host.core.repositories.followup import FollowUpRepository
 from qwenpaw_data.host.core.stream.output_stream import OutputStream
 from qwenpaw_data.host.core.utils.ids import create_id
+
+if TYPE_CHECKING:
+    from qwenpaw_data.host.core.agent.middleware.rollout import RolloutTraceMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +65,7 @@ class Envelope:
         session_factory: async_sessionmaker[AsyncSession],
     ) -> None:
         self.stream = stream
+        self.rollout: RolloutTraceMiddleware | None = None
         self._session_factory = session_factory
         self._msg_seq = 0
         self._usage: dict[str, Any] | None = None
@@ -406,6 +410,8 @@ class Envelope:
             if hasattr(tool_state, "value"):
                 tool_state = tool_state.value
             data = self._tool_result_payload(call_id, state, tool_state=tool_state)
+            if self.rollout is not None:
+                self.rollout.tool_result(data)
             out_msg_id = state.get("output_msg_id")
             out_seq = state.get("output_seq")
             if out_msg_id is None or out_seq is None:

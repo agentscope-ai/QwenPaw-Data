@@ -326,7 +326,17 @@ class ChatRuntime:
             logger.exception("chat %s failed", self._chat_id)
             outcome, failure = "failed", ChatFailure.from_exception(exc)
 
-        await self._finish(chat, agent, envelope, outcome, failure=failure)
+        terminal = "failed"
+        try:
+            await self._finish(chat, agent, envelope, outcome, failure=failure)
+            terminal = outcome
+        finally:
+            trace = getattr(envelope, "rollout", None)
+            if trace is not None:
+                try:
+                    await asyncio.shield(trace.finish(terminal, chat.user_input))
+                except Exception as exc:
+                    logger.warning("Rollout finalization failed (%s)", type(exc).__name__)
 
     def _output_stream(self, chat: Chat) -> OutputStream:
         return OutputStream(

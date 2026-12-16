@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Support opt-in, per-decision rollout capture for the Host data agent.
+  Captures include model inputs, public actions, tool results and usage.
+  Use a private directory on a dedicated evaluation worker.
+
 ### Fixed
 
 - Update frontend lockfiles to patched `cross-spawn` and `react-router`
