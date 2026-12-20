@@ -23,6 +23,7 @@ For a complete system-level overview, see the [Technical Report 2.0](./docs/Tech
 
 ## News
 
+- **[2026-12]** 🎉 QwenPaw-Data (open-source release) ranks #1 on the [KDD Cup 2026 DataSpace Bench](https://dataspace-bench.github.io), scoring 93.90 with Qwen4-Max. See the [Technical Report 2.0](./docs/Technical_Report_2.0.pdf) for details.
 - **[2026-12]** 📝 QwenPaw-Data Technical Report 2.0 is released. See the [Technical Report 2.0](./docs/Technical_Report_2.0.pdf).
 - **[2026-12]** 🎉 QwenPaw-Data ranks #1 on [DataAgentBench (DAB)](https://ucbepic.github.io/DataAgentBench/) (general track), scoring 90.33% with Claude Opus 5.5, 85.62% with Qwen4-Max, and 82.01% with Qwen3.8-Max.
 - **[2026-12]** 🎉 QwenPaw-Data ranks #1 on [BIRD-INTERACT](https://bird-interact.github.io/) (a-Interact), achieving 48.83% on Full (Qwen4-Max) and 41.33% on Lite (Qwen3.8-Max).
