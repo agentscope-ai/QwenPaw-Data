@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Return SQLite connections to the Host pool when a chat event stream
+  disconnects during a database poll.
 - Update frontend lockfiles to patched `cross-spawn` and `react-router`
   versions, addressing critical and high-severity advisories.
 
