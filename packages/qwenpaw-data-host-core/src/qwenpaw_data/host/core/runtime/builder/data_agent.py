@@ -9,6 +9,7 @@ from agentscope.state import AgentState
 from agentscope.tool import Toolkit
 
 from qwenpaw_data.host.core.agent.qwenpaw_data_agent import QwenPawDataAgent
+from qwenpaw_data.host.core.agent.middleware.rollout import RolloutTraceMiddleware
 from qwenpaw_data.host.core.agent.spawn_subagent import SpawnSubagent
 from qwenpaw_data.host.core.agent.middleware.parent_call_id import (
     BindParentCallIdMiddleware,
@@ -187,12 +188,18 @@ class DataAgentBuilder:
                 parallel_tool_calls=get_settings().tools.parallel_enabled,
             )
 
+        model = model_for_step("")
+        middlewares = _middlewares(run_context, envelope)
+        trace = RolloutTraceMiddleware.attach(run_context, model)
+        if trace is not None:
+            middlewares.append(trace)
+            envelope.rollout = trace
         agent = QwenPawDataAgent(
             name="qwenpaw-data",
             system_prompt="",
-            model=model_for_step(""),
+            model=model,
             toolkit=toolkit,
-            middlewares=_middlewares(run_context, envelope),
+            middlewares=middlewares,
             state=state,
             offloader=workspace,
             context_config=ContextConfig(
