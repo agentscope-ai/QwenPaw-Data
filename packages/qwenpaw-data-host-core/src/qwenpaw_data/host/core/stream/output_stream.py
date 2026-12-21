@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from copy import copy
 from dataclasses import dataclass, field
 from typing import Any
@@ -28,12 +29,16 @@ from qwenpaw_data.host.core.utils.status import is_terminal_response
 from qwenpaw_data.host.core.utils.time import utcnow
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass
 class _ChatWriter:
     seq: int
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     pending: list[ChatEventRecord] = field(default_factory=list)
+    in_flight: list[ChatEventRecord] = field(default_factory=list)
+    saving: asyncio.Task[None] | None = None
     unpublished: list[StreamObject] = field(default_factory=list)
     delete_content_pending: bool = False
     terminal: bool = False
@@ -83,8 +88,39 @@ class OutputStream:
         async with self._writer.lock:
             await self._flush_locked(delete_content=delete_content)
 
+    async def _save_deltas(self) -> None:
+        """Save a separate batch while the next one fills under the lock."""
+        try:
+            async with self.session_factory() as db:
+                events = ChatEventRepository(db, self.identity)
+                await events.persist_batch(self._writer.in_flight)
+                await db.commit()
+                # Record success before session cleanup, even on cancellation.
+                self._writer.in_flight = []
+        except Exception as exc:
+            logger.warning(
+                "Delta write failed: %s; pending=%d",
+                type(exc).__name__,
+                len(self._writer.in_flight),
+            )
+
+    async def _drain_locked(self) -> None:
+        task = self._writer.saving
+        if task is None:
+            return
+        try:
+            await asyncio.shield(task)
+        finally:
+            # A cancelled waiter can resume draining a still-running task.
+            # A cancelled writer leaves the original rows for the next flush.
+            if task.done():
+                self._writer.pending[:0] = self._writer.in_flight
+                self._writer.in_flight = []
+                self._writer.saving = None
+
     async def _flush_locked(self, *, delete_content: bool = False) -> None:
         self._writer.delete_content_pending |= delete_content
+        await self._drain_locked()
         if self._writer.pending or self._writer.delete_content_pending:
             # Keep the exact batch and cleanup intent until commit returns.
             # CancelledError is a BaseException: an Exception-only recovery
@@ -156,15 +192,22 @@ class OutputStream:
         terminal = is_terminal_response(obj)
         if terminal:
             self._writer.terminal = True
-        should_flush = (
-            terminal
-            or not self._is_delta(obj)
-            or len(self._writer.pending) >= get_settings().stream.delta_flush_size
-        )
-        if should_flush:
+        if not self._is_delta(obj):
             await self._flush_locked(delete_content=terminal)
         else:
-            # Preserve internal's low-latency live deltas and batched SQL writes.
+            # At most one batch saving and one filling across all subagents.
+            # Every durable boundary waits for both, including explicit flush().
+            size = get_settings().stream.delta_flush_size
+            if len(self._writer.pending) >= size:
+                await self._drain_locked()
+                if len(self._writer.pending) > size:
+                    # Previous write failed. Apply backpressure and surface a
+                    # repeated failure instead of growing an unbounded backlog.
+                    await self._flush_locked()
+                else:
+                    self._writer.in_flight = self._writer.pending
+                    self._writer.pending = []
+                    self._writer.saving = asyncio.create_task(self._save_deltas())
             await self._publish_pending_locked()
         return obj
 
@@ -307,6 +350,7 @@ class OutputStream:
 
     async def biz_event(self, **fields: Any) -> StreamObject | None:
         async with self._writer.lock:
+            await self._drain_locked()
             async with self.session_factory() as db:
                 event = await BizEventRepository(db, self.identity).upsert(
                     chat_id=self.chat_id, **fields
@@ -318,6 +362,7 @@ class OutputStream:
 
     async def segment(self, **fields: Any) -> StreamObject | None:
         async with self._writer.lock:
+            await self._drain_locked()
             async with self.session_factory() as db:
                 seg = await SegmentRepository(db, self.identity).upsert(
                     chat_id=self.chat_id, **fields
@@ -330,6 +375,7 @@ class OutputStream:
 
     async def artifact_registered(self, **fields: Any) -> StreamObject | None:
         async with self._writer.lock:
+            await self._drain_locked()
             async with self.session_factory() as db:
                 art = await ArtifactRepository(db, self.identity).register(
                     session_id=self.session_id, chat_id=self.chat_id, **fields
@@ -346,6 +392,7 @@ class OutputStream:
         for the next snapshot but never lands behind the terminal response.
         """
         async with self._writer.lock:
+            await self._drain_locked()
             async with self.session_factory() as db:
                 followup = await FollowUpRepository(db, self.identity).upsert(
                     chat_id=self.chat_id, questions=questions

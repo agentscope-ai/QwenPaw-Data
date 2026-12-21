@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Stream Host chat events through bounded in-process subscriptions with
+  paged replay for reconnects, slow readers and other workers. Batch
+  delta writes in order and clean up transient events in one statement.
+
 ### Fixed
 
 - Update frontend lockfiles to patched `cross-spawn` and `react-router`
