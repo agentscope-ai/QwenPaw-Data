@@ -187,6 +187,14 @@ response ends the chat. The Console groups the child under its tool call, and
 raw trace replay retains that association. Child model calls are counted as
 `subagent:<role>` within the same chat and use the parent's business timezone.
 
+### Model usage reporting
+
+The running Host batches model usage separately, up to 64 records per write.
+It retries a failed write twice with the same record IDs and drains the queue
+on orderly shutdown. If the queue fills (1,024 records) or retries run out,
+the Host logs dropped usage. Treat these statistics as best effort. Calls
+outside the Host lifecycle still wait for usage persistence.
+
 ### Storage backends
 
 The current service uses SQL repositories backed by the shared control-plane
