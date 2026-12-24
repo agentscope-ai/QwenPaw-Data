@@ -186,6 +186,22 @@ def _messages_with_json_keyword(messages: list[dict[str, str]]) -> list[dict[str
     return out
 
 
+def _thinking_extra_body(enable_thinking: bool, *, base_url: str = "") -> dict[str, Any]:
+    """``extra_body`` payload that toggles reasoning on OpenAI-compatible endpoints.
+
+    Vendors disagree on the spelling: Qwen / DashScope read ``enable_thinking`` while
+    DeepSeek, GLM and OpenRouter-style gateways read ``thinking.type`` -- a reasoning
+    model such as deepseek-v3.1 keeps emitting a thinking chain when only
+    ``enable_thinking`` is sent. DashScope compatible-mode stays on the single field
+    so it is never sent an unknown parameter.
+    """
+    if enable_thinking:
+        return {"enable_thinking": True}
+    if "dashscope" in base_url.lower():
+        return {"enable_thinking": False}
+    return {"enable_thinking": False, "thinking": {"type": "disabled"}}
+
+
 def complete_json(
     messages: list[dict[str, str]],
     *,
@@ -240,7 +256,10 @@ def complete_json(
                 "temperature": temperature,
             }
             if enable_thinking is not None:
-                create_kw["extra_body"] = {"enable_thinking": bool(enable_thinking)}
+                create_kw["extra_body"] = _thinking_extra_body(
+                    enable_thinking,
+                    base_url=str(getattr(client, "base_url", "") or ""),
+                )
             resp = client.chat.completions.create(**create_kw)
             elapsed_ms = int((time.perf_counter() - t_start) * 1000)
             msg = resp.choices[0].message

@@ -100,6 +100,27 @@ def test_build_model_openai() -> None:
     factory_module.attach_generation_span.assert_called_once_with(result, USAGE)
 
 
+def test_build_model_openai_thinking_toggle(monkeypatch) -> None:
+    monkeypatch.setenv("QWENPAW_DATA_ENABLE_THINKING", "0")
+    result = factory_module.build_model(_active("openai"), usage=USAGE)
+    assert result.kwargs["extra_body"] == {
+        "enable_thinking": False, "thinking": {"type": "disabled"},
+    }
+    dashscope_compatible = factory_module.build_model(
+        _active("openai", base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"),
+        usage=USAGE,
+    )
+    assert dashscope_compatible.kwargs["extra_body"] == {"enable_thinking": False}
+    monkeypatch.setenv("QWENPAW_DATA_ENABLE_THINKING", "true")
+    assert factory_module.build_model(_active("openai"), usage=USAGE).kwargs[
+        "extra_body"
+    ] == {"enable_thinking": True}
+    monkeypatch.delenv("QWENPAW_DATA_ENABLE_THINKING")
+    assert factory_module.build_model(_active("openai"), usage=USAGE).kwargs[
+        "extra_body"
+    ] is None
+
+
 def test_build_model_dashscope_without_base_url() -> None:
     result = factory_module.build_model(_active("dashscope", base_url=""), usage=USAGE)
     assert isinstance(result, FakeChatModel)

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from agentscope.credential import DashScopeCredential, OpenAICredential
@@ -26,6 +27,26 @@ def _field_default(cls: type[FormatterBase], name: str) -> list[str]:
 
 
 _DEFAULT_INPUT_TYPES = BuiltinModel("foo", "bar", 1).input_types
+
+
+def _openai_thinking_extra_body(model: ActiveModel) -> dict[str, Any] | None:
+    """``extra_body`` that explicitly toggles reasoning for OpenAI-compatible models.
+
+    Opt-in via ``QWENPAW_DATA_ENABLE_THINKING``; unset keeps the provider default.
+    When disabled both spellings are sent because vendors disagree: Qwen / DashScope
+    read ``enable_thinking`` while DeepSeek, GLM and OpenRouter-style gateways read
+    ``thinking.type`` (a reasoning model keeps emitting a thinking chain when only
+    ``enable_thinking`` is sent). DashScope compatible-mode stays on the single field
+    so it is never sent an unknown parameter.
+    """
+    raw = (os.environ.get("QWENPAW_DATA_ENABLE_THINKING") or "").strip().lower()
+    if raw in {"0", "false", "no", "off"}:
+        if "dashscope" in (model.base_url or "").lower():
+            return {"enable_thinking": False}
+        return {"enable_thinking": False, "thinking": {"type": "disabled"}}
+    if raw in {"1", "true", "yes", "on"}:
+        return {"enable_thinking": True}
+    return None
 
 
 def build_model(
@@ -60,6 +81,7 @@ def build_model(
             stream=True,
             parameters=OpenAIChatModel.Parameters(**parameters),
             context_size=context_size,
+            extra_body=_openai_thinking_extra_body(model),
         )
     else:
         raise ValueError(
