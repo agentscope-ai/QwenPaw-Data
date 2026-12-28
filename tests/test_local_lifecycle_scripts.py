@@ -361,7 +361,74 @@ def test_cross_platform_launcher_selects_graph(tmp_path, monkeypatch, backend, e
     assert initialized == [tmp_path]
 
 
-def test_cross_platform_launcher_rejects_invalid_graph_backend(tmp_path, monkeypatch, capsys):
+class _ExitedChild:
+    def poll(self):
+        return 1
+
+
+def _load_start_local(tmp_path, monkeypatch, name):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts/start_local.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setenv("CONTEXT_PYTHON", sys.executable)
+    monkeypatch.setattr(module, "repository_root", lambda: tmp_path)
+    monkeypatch.setattr(module, "ensure_environment", lambda root: tmp_path / ".env")
+    monkeypatch.setattr(module, "start_neo4j", lambda *args: None)
+    monkeypatch.setattr(module, "initialize_host_schema", lambda root: None)
+    monkeypatch.setattr(module, "terminate_process_tree", lambda process: None)
+    monkeypatch.setattr(module.signal, "signal", lambda *args: None)
+    return module
+
+
+def _capture_children(module, monkeypatch):
+    argvs: list[list[str]] = []
+
+    def fake_start_child(argv, **kwargs):
+        argvs.append([str(part) for part in argv])
+        return _ExitedChild()
+
+    monkeypatch.setattr(module, "start_child", fake_start_child)
+    return argvs
+
+
+def test_local_launcher_starts_auth_service_with_frontend(tmp_path, monkeypatch):
+    module = _load_start_local(tmp_path, monkeypatch, "qpd_start_local_auth_test")
+    monkeypatch.setattr(module, "port_reachable", lambda *args: False)
+    monkeypatch.setattr(module, "resolve_command", lambda cmd: str(cmd))
+    argvs = _capture_children(module, monkeypatch)
+
+    assert module.main(["--auth-port", "8088"]) == 1
+
+    auth_cmds = [argv for argv in argvs if "qwenpaw_data_auth.server:app" in argv]
+    assert len(auth_cmds) == 1
+    assert "--host" in auth_cmds[0] and "127.0.0.1" in auth_cmds[0]
+    assert "--port" in auth_cmds[0] and "8088" in auth_cmds[0]
+    assert any("scripts/serve.py" in argv for argv in argvs), "DataBridge API should still start"
+    assert any("dev" in argv for argv in argvs), "Frontend should still start"
+
+
+def test_local_launcher_skips_auth_service_without_frontend(tmp_path, monkeypatch):
+    module = _load_start_local(tmp_path, monkeypatch, "qpd_start_local_auth_skip_test")
+    monkeypatch.setattr(module, "port_reachable", lambda *args: False)
+    argvs = _capture_children(module, monkeypatch)
+
+    assert module.main(["--skip-frontend"]) == 1
+    assert not any("qwenpaw_data_auth.server:app" in argv for argv in argvs)
+
+
+def test_local_launcher_reuses_running_auth_service(tmp_path, monkeypatch, capsys):
+    module = _load_start_local(tmp_path, monkeypatch, "qpd_start_local_auth_reuse_test")
+    monkeypatch.setattr(
+        module, "port_reachable", lambda host, port: int(port) == 8088
+    )
+    monkeypatch.setattr(module, "resolve_command", lambda cmd: str(cmd))
+    argvs = _capture_children(module, monkeypatch)
+
+    assert module.main(["--auth-port", "8088"]) == 1
+    assert not any("qwenpaw_data_auth.server:app" in argv for argv in argvs)
+    assert "Reusing already-running Auth service" in capsys.readouterr().out
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     spec = importlib.util.spec_from_file_location("qpd_start_local_invalid_test", ROOT / "scripts/start_local.py")
     assert spec and spec.loader

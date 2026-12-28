@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start Neo4j, the DataBridge API, and its frontend on Windows, macOS, or Linux."""
+"""Start Neo4j, the Auth service, the DataBridge API, and its frontend on Windows, macOS, or Linux."""
 
 from __future__ import annotations
 
@@ -36,6 +36,12 @@ def parser() -> argparse.ArgumentParser:
         "--context-log-level", default=os.getenv("CONTEXT_LOG_LEVEL", "info")
     )
     result.add_argument("--context-reload", action="store_true")
+    result.add_argument(
+        "--auth-port",
+        type=int,
+        default=int(os.getenv("AUTH_PORT", "8088")),
+        help="Bind port for the Auth service required by the DataBridge frontend. Default: 8088",
+    )
     result.add_argument("--skip-frontend", action="store_true")
     result.add_argument(
         "--skip-neo4j",
@@ -61,6 +67,34 @@ def start_neo4j(root: Path, env_file: Path) -> None:
     compose = root / "packages" / "qwenpaw-data-context" / "docker-compose.yml"
     run(
         [docker, "compose", "--env-file", env_file, "-f", compose, "up", "-d"], cwd=root
+    )
+
+
+def start_auth_service(
+    auth_port: int, context_python: Path, context: Path, children: list[subprocess.Popen[bytes]]
+) -> None:
+    """Start the Auth service that the DataBridge frontend proxies /api/auth/* to.
+
+    The frontend's vite dev server sends /api/auth/* to localhost:8088 by
+    default; without this service every page load fails with ECONNREFUSED.
+    """
+    if port_reachable("127.0.0.1", auth_port):
+        print(f"Reusing already-running Auth service at 127.0.0.1:{auth_port}.")
+        return
+    children.append(
+        start_child(
+            [
+                str(context_python),
+                "-m",
+                "uvicorn",
+                "qwenpaw_data_auth.server:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(auth_port),
+            ],
+            cwd=context,
+        )
     )
 
 
@@ -158,6 +192,8 @@ def main(argv: list[str] | None = None) -> int:
         if backend == "neo4j" and not args.skip_neo4j:
             start_neo4j(root, env_file)
         initialize_host_schema(root)
+        if not args.skip_frontend:
+            start_auth_service(args.auth_port, context_python, context, children)
         api_command = [
             str(context_python),
             "scripts/serve.py",
