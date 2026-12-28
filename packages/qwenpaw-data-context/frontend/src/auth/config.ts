@@ -77,21 +77,19 @@ export function currentPageDatasourceId(): string {
   return (new URLSearchParams(window.location.search).get('datasource_id') || '').trim();
 }
 
-/** Host console URL. Never use Context `/` for platform_admin — that redirects back here. */
+/**
+ * Host console URL. Never use Context `/` for platform_admin — that redirects back here.
+ *
+ * An unconfigured Host frontend resolves to '/' so `getAgentCenterLanding()`
+ * treats it as absent and callers fall back to DataBridge's own pages. There
+ * is deliberately no implicit localhost fallback: without an explicit
+ * VITE_HOST_FRONTEND_URL we cannot know where (or whether) a Host console is
+ * deployed, and guessing a port sends local installations to a dead URL.
+ */
 export function resolveAgentCenterUrl(): string {
   if (isEmbedded()) return '/console';
   const configured = getHostFrontendUrl();
-  let base = configured;
-  if (!base || base === '/') {
-    if (
-      typeof window !== 'undefined' &&
-      /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
-    ) {
-      base = 'http://localhost:3100';
-    } else {
-      base = configured || '/';
-    }
-  }
+  const base = configured || '/';
   const datasourceId = currentPageDatasourceId();
   if (!datasourceId || typeof window === 'undefined') {
     return base;
