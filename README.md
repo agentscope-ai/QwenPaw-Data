@@ -287,7 +287,7 @@ python3 scripts/start_local.py
 .\scripts\start_local.ps1
 ```
 
-This command starts local Neo4j, the DataBridge API, and the DataBridge management UI, not the chat Host or standalone Console. For chat, activate the repository's Python environment in a separate terminal and start Host:
+This command starts local Neo4j, the Auth service (required by the DataBridge management UI), the DataBridge API, and the DataBridge management UI, not the chat Host or standalone Console. For chat, activate the repository's Python environment in a separate terminal and start Host:
 
 ```sh
 python -m uvicorn --factory qwenpaw_data.host.core.api.app:create_app --host 127.0.0.1 --port 8766 --workers 1

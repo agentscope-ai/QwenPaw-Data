@@ -281,7 +281,7 @@ python3 scripts/start_local.py
 .\scripts\start_local.ps1
 ```
 
-该命令启动本地 Neo4j、DataBridge API 和 DataBridge 管理界面，不会启动用于对话的 Host 或独立控制台。如需对话，请在另一终端激活仓库的 Python 环境，启动 Host：
+该命令启动本地 Neo4j、Auth 服务（DataBridge 管理界面所依赖）、DataBridge API 和 DataBridge 管理界面，不会启动用于对话的 Host 或独立控制台。如需对话，请在另一终端激活仓库的 Python 环境，启动 Host：
 
 ```sh
 python -m uvicorn --factory qwenpaw_data.host.core.api.app:create_app --host 127.0.0.1 --port 8766 --workers 1

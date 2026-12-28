@@ -6,7 +6,7 @@ usage() {
 Usage: scripts/start_local.sh [options]
 
 Start the recommended local full-stack runtime:
-  local Neo4j, DataBridge API, and DataBridge frontend
+  local Neo4j, Auth service, DataBridge API, and DataBridge frontend
 
 The launcher exits if the DataBridge frontend or API port is already in use;
 it never stops an existing listener.

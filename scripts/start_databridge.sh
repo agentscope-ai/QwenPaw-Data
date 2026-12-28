@@ -5,7 +5,7 @@ usage() {
   cat <<'EOF'
 Usage: scripts/start_databridge.sh [options]
 
-Start the local Neo4j service, DataBridge API, and DataBridge frontend.
+Start the local Neo4j service, the Auth service, the DataBridge API, and the DataBridge frontend.
 Run scripts/init_databridge.sh first on a fresh checkout.
 
 Options:
@@ -25,6 +25,7 @@ Environment:
   FRONTEND_HOST               Bind host for the DataBridge frontend. Default: 127.0.0.1
   DOCKER_START_TIMEOUT        Seconds to wait after opening Docker Desktop on macOS. Default: 120
   CONTEXT_PYTHON              Python executable. Default: packages/qwenpaw-data-context/.venv/bin/python
+  AUTH_PORT                   Bind port for the Auth service required by the DataBridge frontend. Default: 8088
 
 By default all services bind to loopback only. Set --host/CONTEXT_HOST and
 FRONTEND_HOST to 0.0.0.0 explicitly to expose them on the network, and make
@@ -58,10 +59,12 @@ host="${CONTEXT_HOST:-127.0.0.1}"
 frontend_host="${FRONTEND_HOST:-127.0.0.1}"
 port="${CONTEXT_PORT:-8765}"
 log_level="${CONTEXT_LOG_LEVEL:-info}"
+auth_port="${AUTH_PORT:-8088}"
 reload=0
 skip_frontend=0
 skip_neo4j=0
 api_pid=""
+auth_pid=""
 frontend_pid=""
 
 resolve_command() {
@@ -173,12 +176,19 @@ cleanup() {
   if [[ -n "${frontend_pid}" ]] && kill -0 "${frontend_pid}" >/dev/null 2>&1; then
     kill -TERM "${frontend_pid}" >/dev/null 2>&1 || true
   fi
+  if [[ -n "${auth_pid}" ]] && kill -0 "${auth_pid}" >/dev/null 2>&1; then
+    kill -TERM "${auth_pid}" >/dev/null 2>&1 || true
+  fi
   if [[ -n "${api_pid}" ]] && kill -0 "${api_pid}" >/dev/null 2>&1; then
     kill -TERM "${api_pid}" >/dev/null 2>&1 || true
   fi
   if [[ -n "${frontend_pid}" ]]; then
     wait "${frontend_pid}" >/dev/null 2>&1 || true
     frontend_pid=""
+  fi
+  if [[ -n "${auth_pid}" ]]; then
+    wait "${auth_pid}" >/dev/null 2>&1 || true
+    auth_pid=""
   fi
   if [[ -n "${api_pid}" ]]; then
     wait "${api_pid}" >/dev/null 2>&1 || true
@@ -241,6 +251,10 @@ neo4j_reachable() {
   (exec 3<>"/dev/tcp/127.0.0.1/${bolt_port}") 2>/dev/null
 }
 
+auth_reachable() {
+  (exec 3<>"/dev/tcp/127.0.0.1/${auth_port}") 2>/dev/null
+}
+
 start_databases() {
   local env_args=()
   if [[ -f "${QWENPAW_DATA_ENV_FILE:-}" ]]; then
@@ -295,6 +309,17 @@ printf ' &\n'
 api_pid="$!"
 
 if [[ "${skip_frontend}" != "1" ]]; then
+  # The DataBridge frontend proxies /api/auth/* to the Auth service; without it
+  # every page load fails with a proxy ECONNREFUSED error.
+  if auth_reachable; then
+    echo "Reusing already-running Auth service at 127.0.0.1:${auth_port}."
+  else
+    printf '+'
+    printf ' %q' "${python_cmd}" -m uvicorn qwenpaw_data_auth.server:app --host 127.0.0.1 --port "${auth_port}"
+    printf ' &\n'
+    "${python_cmd}" -m uvicorn qwenpaw_data_auth.server:app --host 127.0.0.1 --port "${auth_port}" &
+    auth_pid="$!"
+  fi
   context_url="http://$(url_host "${host}"):${port}"
   printf '+ VITE_API_BASE_URL=%q SERVICE_BASE_URL=%q' "" "${context_url}"
   printf ' %q' \
@@ -332,6 +357,18 @@ wait_for_children() {
       set -e
       frontend_pid=""
       echo "DataBridge frontend process exited with status ${rc}." >&2
+      if [[ "${rc}" == "0" ]]; then
+        rc=1
+      fi
+      return "${rc}"
+    fi
+    if [[ -n "${auth_pid}" ]] && ! kill -0 "${auth_pid}" >/dev/null 2>&1; then
+      set +e
+      wait "${auth_pid}"
+      rc="$?"
+      set -e
+      auth_pid=""
+      echo "Auth service process exited with status ${rc}." >&2
       if [[ "${rc}" == "0" ]]; then
         rc=1
       fi
